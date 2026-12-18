@@ -1,0 +1,25 @@
+name: MeshBox build5
+on: workflow_dispatch
+jobs:
+  b:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: patch
+        run: |
+          sed -n 's/^ *P: //p' .github/workflows/meshbox.yml > /tmp/p.b64
+          git checkout 2c64d7eca
+          git submodule update --init
+          base64 -d /tmp/p.b64 > /tmp/p.patch
+          git apply /tmp/p.patch
+          git status --short
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install platformio && pio run -e meshbox_slim
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meshbox-firmware
+          path: .pio/build/meshbox_slim/firmware-meshbox_slim-*.uf2
